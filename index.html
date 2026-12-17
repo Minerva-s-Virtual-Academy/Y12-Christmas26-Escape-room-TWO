@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 12 Days of Code · Expert Python escape room</title>
+<style>
+  :root {
+    --night: #120f2a;
+    --pine: #123d2f;
+    --pine-2: #1b5640;
+    --berry: #b3202c;
+    --berry-2: #d63a45;
+    --gold: #e8c15a;
+    --snow: #f6f8fb;
+    --ink: #1d2733;
+    --muted: #5b6878;
+    --paper: #fffdf7;
+    --ok: #2e8b57;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--snow);
+    background: radial-gradient(ellipse at top, #2c2357 0%, var(--night) 65%) fixed;
+    overflow-x: hidden;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 24px 20px 60px; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; margin: 0; }
+  header.top { text-align: center; margin-bottom: 18px; }
+  header.top h1 { font-size: clamp(30px, 5vw, 48px); color: var(--gold); letter-spacing: .5px; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  header.top p { margin: 8px 0 0; color: #c9d6e2; }
+  .garland { height: 14px; margin: 14px auto 0; max-width: 560px;
+    background: repeating-linear-gradient(90deg, var(--berry) 0 14px, var(--gold) 14px 28px, var(--pine-2) 28px 42px);
+    border-radius: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+  .card { background: var(--paper); color: var(--ink); border-radius: var(--radius); padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .start { max-width: 560px; margin: 30px auto; text-align: center; }
+  .start h2 { color: var(--berry); font-size: 28px; margin-bottom: 10px; }
+  .start ul { text-align: left; line-height: 1.6; padding-left: 20px; color: var(--ink); }
+  input[type=text] {
+    font: inherit; font-size: 18px; width: 100%; padding: 12px 14px; border-radius: 10px;
+    border: 2px solid #cfd6de; background: #fff; color: var(--ink);
+  }
+  input[type=text]:focus { outline: none; border-color: var(--pine-2); box-shadow: 0 0 0 3px rgba(27,86,64,.2); }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px; padding: 12px 18px;
+    background: var(--berry); color: #fff; transition: transform .05s, background .15s;
+  }
+  button:hover { background: var(--berry-2); }
+  button:active { transform: translateY(1px); }
+  button.ghost { background: transparent; color: var(--pine-2); border: 2px solid var(--pine-2); }
+  button.ghost:hover { background: rgba(27,86,64,.08); }
+  button.small { padding: 8px 12px; font-size: 14px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .hud { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: rgba(18,61,47,.85); border: 1px solid rgba(232,193,90,.35); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 18px; }
+  .hud .stat { font-size: 14px; color: #cfe3d8; }
+  .hud .stat b { display: block; font-size: 22px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .slots { display: flex; gap: 4px; flex-wrap: wrap; }
+  .slot { width: 28px; height: 40px; border-radius: 8px; background: #0e2a20; border: 2px dashed rgba(232,193,90,.5);
+    display: grid; place-items: center; font: 700 22px/1 Georgia, serif; color: var(--gold); }
+  .slot.filled { border-style: solid; background: var(--berry); color: #fff; border-color: var(--gold); }
+
+  .doors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  @media (max-width: 1000px) { .doors { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 760px) { .doors { grid-template-columns: repeat(2, 1fr); } }
+  .door {
+    position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); cursor: pointer; text-align: left;
+    background: linear-gradient(160deg, var(--pine-2), var(--pine)); color: var(--snow);
+    border: 3px solid var(--gold); padding: 14px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 8px 18px rgba(0,0,0,.35);
+  }
+  .door:nth-child(3n+2) { background: linear-gradient(160deg, var(--berry-2), #7f1520); }
+  .door:nth-child(3n) { background: linear-gradient(160deg, #3c4fa8, #222f6e); }
+  .door:hover { transform: translateY(-2px); background-color: inherit; }
+  .door::before, .door::after { content: ""; position: absolute; background: rgba(232,193,90,.85); }
+  .door::before { left: 50%; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); }
+  .door::after { top: 50%; left: 0; right: 0; height: 8px; transform: translateY(-50%); }
+  .door .num { position: relative; z-index: 1; font: 700 36px/1 Georgia, serif; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .door .topic { position: relative; z-index: 1; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.35);
+    padding: 6px 8px; border-radius: 8px; align-self: flex-start; }
+  .door .bow { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 30px; }
+  .door.open { background: var(--paper); color: var(--ink); border-color: var(--ok); }
+  .door.open::before, .door.open::after { display: none; }
+  .door.open .num { color: var(--ok); text-shadow: none; }
+  .door.open .topic { background: #e7f3ec; color: var(--ok); }
+  .door .got { position: relative; z-index: 1; font: 700 18px Georgia, serif; }
+
+  .vault { margin-top: 22px; text-align: center; }
+  .vault h2 { color: var(--berry); margin-bottom: 6px; }
+  .vault .row { display: flex; gap: 10px; max-width: 420px; margin: 14px auto 0; }
+  .vault input { text-align: center; letter-spacing: 6px; font-weight: 700; }
+  .locked-note { color: var(--muted); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(5,12,18,.72); z-index: 10; display: none;
+    align-items: flex-start; justify-content: center; padding: 30px 14px; overflow-y: auto; }
+  .modal-bg.show { display: flex; }
+  .modal { max-width: 720px; width: 100%; }
+  .tag { display: inline-block; background: var(--pine-2); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px; }
+  .modal h2 { color: var(--berry); font-size: 28px; margin: 10px 0 6px; }
+  .story { color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+  pre.code { background: #0f1f2b; color: #e6edf3; padding: 16px; border-radius: 10px; overflow-x: auto;
+    font: 15px/1.55 Consolas, "Courier New", monospace; margin: 0 0 14px; border-left: 6px solid var(--gold); }
+  .code .s { color: #a5e3a0; } .code .c { color: #8b9aab; font-style: italic; } .code .k { color: #ffb3b9; font-weight: 700; } .code .n { color: #f3d98b; }
+  .ask { font-weight: 700; margin: 0 0 10px; }
+  .answer-row { display: flex; gap: 10px; }
+  .answer-row input { font-family: Consolas, "Courier New", monospace; }
+  .opts { display: grid; gap: 10px; }
+  .opt { text-align: left; background: #fff; color: var(--ink); border: 2px solid #cfd6de; font-weight: 400;
+    font-family: Consolas, "Courier New", monospace; }
+  .opt b { font-family: system-ui, sans-serif; margin-right: 10px; color: var(--berry); }
+  .opt:hover { background: #f3f7f5; border-color: var(--pine-2); }
+  .feedback { min-height: 26px; margin: 12px 0 0; font-weight: 700; }
+  .feedback.bad { color: var(--berry); }
+  .feedback.good { color: var(--ok); }
+  .hint { background: #fff6dc; border-left: 6px solid var(--gold); padding: 12px 14px; border-radius: 8px; margin-top: 12px; line-height: 1.5; }
+  .modal-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  .win { max-width: 640px; margin: 30px auto; text-align: center; }
+  .win h2 { color: var(--berry); font-size: 34px; }
+  .cert { border: 6px double var(--gold); border-radius: var(--radius); padding: 22px; margin: 18px 0; background: #fff; }
+  .cert .team { font: 700 30px Georgia, serif; color: var(--pine-2); margin: 6px 0; }
+  .cert .time { font-size: 20px; }
+  footer { text-align: center; color: #8fa3b5; font-size: 13px; margin-top: 30px; }
+  .hidden { display: none !important; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    #snow, header.top, footer, .no-print { display: none !important; }
+    .card { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <h1>🎁 The 12 Days of Code</h1>
+    <p>Expert level · Year 12 IAL Computer Science · Python escape room</p>
+    <div class="garland"></div>
+  </header>
+
+  <!-- Start screen -->
+  <section id="start" class="card start">
+    <h2>Santa's take-off is locked!</h2>
+    <p>A mischievous elf has scrambled the sleigh's launch computer. Unwrap all 12 presents to rebuild the 12-digit launch code. Watch out: half of the presents are about text files and the "r", "w" and "a" modes.</p>
+    <ul>
+      <li>Each present has a tricky Python puzzle. Work out the answer <b>without running the code</b>: trace it on paper.</li>
+      <li>Every present you unwrap gives you one digit of the code.</li>
+      <li>Stuck? A hint adds <b>2 minutes</b> to your time.</li>
+      <li>When all 12 are unwrapped, enter the code to launch the sleigh.</li>
+    </ul>
+    <p style="margin-top:18px"><label for="team"><b>Your name</b></label></p>
+    <input id="team" type="text" maxlength="40" placeholder="e.g. Holly Smith" autocomplete="off">
+    <p style="margin-top:16px"><button id="startBtn">Start the clock ⏱</button></p>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="hidden">
+    <div class="hud">
+      <div class="stat">Student<b id="teamName">–</b></div>
+      <div class="stat">Time<b id="clock">00:00</b></div>
+      <div class="stat">Hints used<b id="hintCount">0</b></div>
+      <div class="stat">Launch code<div class="slots" id="slots"></div></div>
+    </div>
+
+    <div class="doors" id="doors"></div>
+
+    <div class="card vault" id="vault">
+      <h2>🛷 Launch the sleigh</h2>
+      <p class="locked-note" id="vaultNote">Unwrap all 12 presents to collect the code.</p>
+      <div class="row">
+        <input id="vaultInput" type="text" inputmode="numeric" maxlength="12" placeholder="••••••••••••" disabled autocomplete="off">
+        <button id="vaultBtn" disabled>Launch</button>
+      </div>
+      <p class="feedback" id="vaultFb"></p>
+    </div>
+
+    <p class="no-print" style="text-align:center;margin-top:18px">
+      <button class="ghost small" id="resetBtn" style="color:#e6f0ea;border-color:#8fb3a2">Start again</button>
+    </p>
+  </section>
+
+  <!-- Win -->
+  <section id="win" class="card win hidden">
+    <h2>🛷 Lift-off!</h2>
+    <p>The launch code works and the sleigh takes off at 23:59 on Christmas Eve. Santa owes you one!</p>
+    <div class="cert">
+      <div>Expert certificate of escape awarded to</div>
+      <div class="team" id="certTeam"></div>
+      <div class="time">Time: <b id="certTime"></b> · Hints used: <b id="certHints"></b></div>
+      <div style="margin-top:8px;color:var(--muted)" id="certDate"></div>
+    </div>
+    <p class="no-print">
+      <button id="printBtn">Print certificate</button>
+      <button class="ghost" id="againBtn">Play again</button>
+    </p>
+  </section>
+
+  <footer>Expert level · strings and formatting · ord() and chr() · 2D lists and functions · records · dictionaries and sets · text files (r, w, a) · date and time</footer>
+</div>
+
+<!-- Door modal -->
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card modal" id="modal">
+    <span class="tag" id="mTopic"></span>
+    <h2 id="mTitle"></h2>
+    <p class="story" id="mStory"></p>
+    <pre class="code" id="mCode"></pre>
+    <p class="ask" id="mAsk"></p>
+    <div id="mAnswer"></div>
+    <p class="feedback" id="mFb"></p>
+    <div class="hint hidden" id="mHint"></div>
+    <div class="modal-actions">
+      <button class="ghost" id="hintBtn">💡 Hint (+2 min)</button>
+      <button class="ghost" id="closeBtn">Back to the presents</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DOORS = [
+ {
+  "topic": "Strings",
+  "title": "The backwards gift tag",
+  "story": "An elf wrote a gift tag backwards and then wrapped it in tinsel stars.",
+  "code": "gift = \"Rocking Horse\"\ncode = gift[::-1].upper()[:5]\nprint(f\"{code:*^9}\")",
+  "ask": "What does this print? Type it exactly as Python shows it.",
+  "hint": "[::-1] reverses the string: \"esroH gnikcoR\". Take the first 5 characters after upper(). *^9 centres the text in 9 characters and fills the gaps with *.",
+  "h": 3038381808,
+  "k": 8
+ },
+ {
+  "topic": "ord() and chr()",
+  "title": "The Caesar sleigh cipher",
+  "story": "Rudolph's radio messages use a shift of 3, wrapping round from Z back to A.",
+  "code": "msg = \"XMAS\"\nout = \"\"\nfor ch in msg:\n    n = ord(ch) - ord(\"A\")\n    n = (n + 3) % 26\n    out = out + chr(n + ord(\"A\"))\nprint(out)",
+  "ask": "What does this print?",
+  "hint": "n is the letter's position from 0 (A) to 25 (Z). X is 23, and 23 + 3 = 26, which is 0 after % 26, so X becomes A.",
+  "h": 720708725,
+  "k": 9
+ },
+ {
+  "topic": "Text files: w and a",
+  "title": "The elf rota",
+  "story": "The elf rota file is opened four times. Track exactly what is in it after each open.",
+  "code": "f = open(\"elves.txt\", \"w\")\nf.write(\"Holly\\nIvy\\n\")\nf.close()\nf = open(\"elves.txt\", \"a\")\nf.write(\"Jingle\\n\")\nf.close()\nf = open(\"elves.txt\", \"w\")\nf.write(\"Tinsel\\n\")\nf.write(\"Noel\\n\")\nf.close()\nf = open(\"elves.txt\", \"a\")\nf.write(\"Pip\\n\")\nf.close()",
+  "ask": "How many lines are in elves.txt at the end?",
+  "hint": "Every \"w\" wipes the file before writing. \"a\" keeps what is there and adds to the end. Start again from the last \"w\".",
+  "h": 1540762134,
+  "k": 3
+ },
+ {
+  "topic": "2D lists and functions",
+  "title": "The busiest chimney row",
+  "story": "Each row of the grid is a street; each number is how many presents go down a chimney.",
+  "code": "def row_total(p_grid, p_row):\n    total = 0\n    for value in p_grid[p_row]:\n        total = total + value\n    return total\n\ngrid = [[3, 1, 4], [1, 5, 9], [2, 6, 5]]\nbest = 0\nfor r in range(len(grid)):\n    if row_total(grid, r) > row_total(grid, best):\n        best = r\nprint(best, row_total(grid, best))",
+  "ask": "What does this print? (Type both values with a space between them.)",
+  "hint": "The row totals are 8, 15 and 13. best stores the row index, not the total, and indexes start at 0.",
+  "h": 1872079493,
+  "k": 5
+ },
+ {
+  "topic": "Text files: missing \\n",
+  "title": "The tangled list",
+  "story": "Someone forgot a few line feeds when writing the decorations list.",
+  "code": "f = open(\"list.txt\", \"w\")\nf.write(\"star\")\nf.write(\"bell\\n\")\nf.close()\nf = open(\"list.txt\", \"a\")\nf.write(\"bow\")\nf.close()\nf = open(\"list.txt\", \"r\")\nlines = f.readlines()\nf.close()\nprint(len(lines), lines[0].strip())",
+  "ask": "What does this print? (Type both values with a space between them.)",
+  "hint": "write() does not add a new line by itself. The file holds \"starbell\\nbow\". readlines() splits it at each \\n, and the last line does not need one.",
+  "h": 2436334434,
+  "k": 6
+ },
+ {
+  "topic": "Records",
+  "title": "The big deliveries",
+  "story": "Each delivery is a record: (city, number of presents).",
+  "code": "deliveries = [(\"Oslo\", 120), (\"Rome\", 95),\n              (\"Lima\", 120), (\"Cairo\", 60)]\ncount = 0\nnames = \"\"\nfor record in deliveries:\n    if record[1] >= 95:\n        count = count + 1\n        names = names + record[0][0]\nprint(count, names)",
+  "ask": "What does this print? (Type both values with a space between them.)",
+  "hint": "record[0][0] is the first letter of the city. >= 95 includes exactly 95.",
+  "h": 2030300850,
+  "k": 0
+ },
+ {
+  "topic": "Text files: r",
+  "title": "The read-only sack",
+  "story": "An elf tries to add a present to a file in the wrong mode.",
+  "code": "f = open(\"presents.txt\", \"w\")\nf.write(\"teddy\\n\")\nf.close()\nf = open(\"presents.txt\", \"r\")\nf.write(\"kite\\n\")",
+  "ask": "What happens on the last line?",
+  "hint": "\"r\" opens a file for reading only, so you cannot write to it. The file does exist, because the \"w\" earlier created it.",
+  "h": 3897112853,
+  "k": 5,
+  "options": [
+   [
+    "A",
+    "kite is added after teddy"
+   ],
+   [
+    "B",
+    "An error: the file is open for reading only"
+   ],
+   [
+    "C",
+    "The file is wiped and kite is written"
+   ],
+   [
+    "D",
+    "FileNotFoundError"
+   ]
+  ]
+ },
+ {
+  "topic": "Dictionaries and sets",
+  "title": "The wish-list overlap",
+  "story": "Each child's wishes are stored as a set inside a dictionary.",
+  "code": "wishes = {\"Ava\": {\"kite\", \"book\"},\n          \"Ben\": {\"book\", \"drum\"},\n          \"Cy\": {\"kite\", \"drum\", \"yoyo\"}}\neverything = set()\nfor gifts in wishes.values():\n    everything = everything | gifts\ncommon = wishes[\"Ava\"] & wishes[\"Cy\"]\nprint(len(everything), common)",
+  "ask": "What does this print? Type it exactly as Python shows it.",
+  "hint": "| joins sets without repeats: kite, book, drum and yoyo. & keeps only the items in both sets, and a set prints with curly brackets.",
+  "h": 3271850257,
+  "k": 3
+ },
+ {
+  "topic": "Text files: readline()",
+  "title": "The skipped sack",
+  "story": "The sack file is written in a loop, then read with the first line skipped.",
+  "code": "f = open(\"sacks.txt\", \"w\")\nfor n in range(1, 5):\n    f.write(str(n * n) + \"\\n\")\nf.close()\ntotal = 0\nf = open(\"sacks.txt\", \"r\")\nf.readline()\nfor line in f:\n    total = total + int(line)\nf.close()\nprint(total)",
+  "ask": "What does this print?",
+  "hint": "range(1, 5) gives 1, 2, 3 and 4, so the file holds 1, 4, 9 and 16. readline() reads and skips the first line, and the loop carries on from the next one.",
+  "h": 1064835350,
+  "k": 8
+ },
+ {
+  "topic": "Text files: w in a loop",
+  "title": "The shrinking team",
+  "story": "An elf saves the reindeer team, but opens the file inside the loop.",
+  "code": "names = [\"Rudolph\", \"Blitzen\", \"Comet\"]\nfor name in names:\n    f = open(\"team.txt\", \"w\")\n    f.write(name + \"\\n\")\n    f.close()\nf = open(\"team.txt\", \"r\")\nprint(f.read().strip())\nf.close()",
+  "ask": "What does this print?",
+  "hint": "The file is opened with \"w\" on every pass of the loop, so each pass wipes it. Only the last name survives.",
+  "h": 1663634366,
+  "k": 5
+ },
+ {
+  "topic": "Text files and dictionaries",
+  "title": "The order counter",
+  "story": "Orders are written to a file, one per line, then counted with a dictionary.",
+  "code": "f = open(\"orders.txt\", \"w\")\nf.write(\"kite\\ndrum\\nkite\\nbook\\nkite\\n\")\nf.close()\ncounts = {}\nf = open(\"orders.txt\", \"r\")\nfor line in f:\n    item = line.strip()\n    counts[item] = counts.get(item, 0) + 1\nf.close()\nprint(len(counts), counts[\"kite\"])",
+  "ask": "What does this print? (Type both values with a space between them.)",
+  "hint": "len(counts) is the number of different items. get(item, 0) gives 0 the first time an item is seen.",
+  "h": 2889311716,
+  "k": 5
+ },
+ {
+  "topic": "Date and time",
+  "title": "The landing time",
+  "story": "The sleigh takes off from the North Pole. When does it land?",
+  "code": "from datetime import datetime, timedelta\n\ntake_off = datetime.strptime(\"24/12/2026 22:30\", \"%d/%m/%Y %H:%M\")\nlanding = take_off + timedelta(hours=9, minutes=45)\nprint(landing.strftime(\"%d %H:%M\"))",
+  "ask": "What does this print? Type it exactly as Python shows it.",
+  "hint": "22:30 + 9 hours is 07:30 the next day, and 45 more minutes makes 08:15. %d is the day of the month.",
+  "h": 1223424354,
+  "k": 5
+ }
+];
+const VAULT = 1958429409;
+
+const KEY = "santa-escape-expert-v1";
+const PENALTY = 120;
+
+function fnv(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+function norm(s) { return s.toLowerCase().replace(/[\s'"]/g, ""); }
+
+let state = load() || fresh();
+function fresh() { return { team: "", start: 0, end: 0, solved: {}, hints: {}, won: false }; }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function highlight(code) {
+  const kw = /\b(for|in|if|else|elif|print|from|import|len|int|open|def|return|chr|ord|range|set|str)\b/g;
+  return code.split("\n").map(line => {
+    const ci = line.indexOf("#");
+    let main = ci >= 0 ? line.slice(0, ci) : line;
+    const comment = ci >= 0 ? line.slice(ci) : "";
+    const parts = main.split(/("(?:[^"\\]|\\.)*")/);
+    main = parts.map((p, i) => i % 2
+      ? '<span class="s">' + esc(p) + "</span>"
+      : esc(p).replace(kw, '<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="n">$1</span>')
+    ).join("");
+    return main + (comment ? '<span class="c">' + esc(comment) + "</span>" : "");
+  }).join("\n");
+}
+
+function hintCount() { return Object.keys(state.hints).length; }
+function elapsed() {
+  if (!state.start) return 0;
+  const end = state.end || Date.now();
+  return Math.floor((end - state.start) / 1000) + hintCount() * PENALTY;
+}
+function fmt(t) { const m = Math.floor(t / 60), s = t % 60; return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); }
+
+function render() {
+  const started = !!state.start;
+  $("start").classList.toggle("hidden", started);
+  $("game").classList.toggle("hidden", !started || state.won);
+  $("win").classList.toggle("hidden", !state.won);
+  if (!started) return;
+  $("teamName").textContent = state.team;
+  $("hintCount").textContent = hintCount();
+
+  const slots = $("slots"); slots.innerHTML = "";
+  const doors = $("doors"); doors.innerHTML = "";
+  DOORS.forEach((d, i) => {
+    const got = state.solved[i];
+    const sl = document.createElement("div");
+    sl.className = "slot" + (got !== undefined ? " filled" : "");
+    sl.textContent = got !== undefined ? got : "";
+    slots.appendChild(sl);
+
+    const b = document.createElement("button");
+    b.className = "door" + (got !== undefined ? " open" : "");
+    b.innerHTML = (got === undefined ? '<span class="bow">🎀</span>' : '') + '<span class="num">' + (i + 1) + '</span>' +
+      (got !== undefined ? '<span class="got">Digit: ' + got + '</span>' : '') +
+      '<span class="topic">' + esc(d.topic) + '</span>';
+    b.setAttribute("aria-label", "Day " + (i + 1) + ": " + d.topic + (got !== undefined ? ", solved" : ""));
+    b.onclick = () => openDoor(i);
+    doors.appendChild(b);
+  });
+
+  const all = Object.keys(state.solved).length === DOORS.length;
+  $("vaultInput").disabled = !all;
+  $("vaultBtn").disabled = !all;
+  $("vaultNote").textContent = all
+    ? "All 12 presents are unwrapped! Type the 12 digits from day 1 to day 12."
+    : "Unwrap all 12 presents to collect the code. The digits fill in from day 1 to day 12. (" + Object.keys(state.solved).length + " of 12 unwrapped)";
+
+  if (state.won) {
+    $("certTeam").textContent = state.team;
+    $("certTime").textContent = fmt(elapsed());
+    $("certHints").textContent = hintCount();
+    $("certDate").textContent = new Date(state.end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  }
+}
+
+let current = -1;
+function openDoor(i) {
+  current = i;
+  const d = DOORS[i];
+  $("mTopic").textContent = "Day " + (i + 1) + " · " + d.topic;
+  $("mTitle").textContent = d.title;
+  $("mStory").textContent = d.story;
+  $("mCode").innerHTML = highlight(d.code);
+  $("mAsk").textContent = d.ask;
+  $("mFb").textContent = ""; $("mFb").className = "feedback";
+  const hintEl = $("mHint");
+  hintEl.textContent = d.hint;
+  hintEl.classList.toggle("hidden", !state.hints[i]);
+  $("hintBtn").classList.toggle("hidden", !!state.hints[i]);
+
+  const box = $("mAnswer"); box.innerHTML = "";
+  const solved = state.solved[i] !== undefined;
+  if (d.options) {
+    const wrap = document.createElement("div"); wrap.className = "opts";
+    d.options.forEach(([letter, text]) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.innerHTML = "<b>" + letter + "</b>" + esc(text);
+      b.disabled = solved;
+      b.onclick = () => check(letter);
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  } else {
+    const row = document.createElement("div"); row.className = "answer-row";
+    const inp = document.createElement("input"); inp.type = "text"; inp.id = "ans"; inp.placeholder = "Type the output"; inp.autocomplete = "off";
+    inp.disabled = solved;
+    const btn = document.createElement("button"); btn.textContent = "Check"; btn.disabled = solved;
+    btn.onclick = () => check(inp.value);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(inp.value); });
+    row.appendChild(inp); row.appendChild(btn); box.appendChild(row);
+    setTimeout(() => { if (!solved) inp.focus(); }, 50);
+  }
+  if (solved) { $("mFb").textContent = "✓ Solved. Your digit is " + state.solved[i] + "."; $("mFb").className = "feedback good"; }
+  $("modalBg").classList.add("show");
+}
+
+function check(value) {
+  const i = current, d = DOORS[i];
+  const a = norm(value);
+  if (!a) return;
+  const salt = "door" + i + ":";
+  if (fnv(salt + a) === d.h) {
+    const digit = (d.k + fnv(salt + a + "#digit") % 10) % 10;
+    state.solved[i] = digit; save();
+    $("mFb").textContent = "🎉 Correct! Present " + (i + 1) + " unwrapped. Your digit is " + digit + ".";
+    $("mFb").className = "feedback good";
+    $("mAnswer").querySelectorAll("input, button").forEach(el => el.disabled = true);
+    render();
+  } else {
+    $("mFb").textContent = "❌ Not quite. Trace the code line by line and try again.";
+    $("mFb").className = "feedback bad";
+    const m = $("modal"); m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake");
+  }
+}
+
+$("hintBtn").onclick = () => {
+  if (current < 0) return;
+  state.hints[current] = true; save();
+  $("mHint").classList.remove("hidden");
+  $("hintBtn").classList.add("hidden");
+  render();
+};
+function closeModal() { $("modalBg").classList.remove("show"); current = -1; }
+$("closeBtn").onclick = closeModal;
+$("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+$("startBtn").onclick = () => {
+  const t = $("team").value.trim();
+  if (!t) { $("team").focus(); $("team").placeholder = "Please enter your name"; return; }
+  state = fresh(); state.team = t; state.start = Date.now(); save(); render();
+};
+$("team").addEventListener("keydown", e => { if (e.key === "Enter") $("startBtn").click(); });
+
+function tryVault() {
+  const v = $("vaultInput").value.replace(/\D/g, "");
+  if (fnv("vault:" + v) === VAULT) {
+    state.won = true; state.end = Date.now(); save(); render();
+  } else {
+    $("vaultFb").textContent = "❌ Launch failed. Check the digits are in day order.";
+    $("vaultFb").className = "feedback bad";
+  }
+}
+$("vaultBtn").onclick = tryVault;
+$("vaultInput").addEventListener("keydown", e => { if (e.key === "Enter") tryVault(); });
+
+let resetArmed = false;
+$("resetBtn").onclick = () => {
+  if (!resetArmed) {
+    resetArmed = true; $("resetBtn").textContent = "Click again to wipe your progress";
+    setTimeout(() => { resetArmed = false; $("resetBtn").textContent = "Start again"; }, 3000);
+    return;
+  }
+  state = fresh(); save(); render();
+};
+$("againBtn").onclick = () => { state = fresh(); save(); render(); };
+$("printBtn").onclick = () => window.print();
+
+setInterval(() => { if (state.start && !state.won) $("clock").textContent = fmt(elapsed()); }, 500);
+
+// Snow
+(function () {
+  const c = $("snow"), ctx = c.getContext("2d");
+  let flakes = [];
+  function size() {
+    c.width = innerWidth; c.height = innerHeight;
+    const n = Math.min(160, Math.floor(innerWidth / 8));
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: 1 + Math.random() * 2.6, s: 0.4 + Math.random() * 1.1, d: Math.random() * Math.PI * 2
+    }));
+  }
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tick() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    for (const f of flakes) {
+      if (!still) {
+        f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+        if (f.y > c.height + 4) { f.y = -4; f.x = Math.random() * c.width; }
+      }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", size); size(); tick();
+})();
+
+render();
+if (state.start && !state.won) $("clock").textContent = fmt(elapsed());
+</script>
+</body>
+</html>
